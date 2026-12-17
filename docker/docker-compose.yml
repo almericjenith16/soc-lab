@@ -1,0 +1,20 @@
+services:
+  soc-lab:
+    image: python:3.11-slim
+    container_name: soc-lab-siem
+    working_dir: /app
+    volumes:
+      - ..:/app
+    command: python lab/soc_lab_server.py --host 0.0.0.0 --target-port 8081 --siem-port 8082 --syslog-port 5514
+    ports:
+      - "8081:8081"
+      - "8082:8082"
+      - "5514:5514/udp"
+    restart: unless-stopped
+
+  dvwa-target:
+    image: vulnerables/web-dvwa
+    container_name: soc-lab-dvwa
+    ports:
+      - "8088:80"
+    restart: unless-stopped

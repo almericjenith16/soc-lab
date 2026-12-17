@@ -1,0 +1,57 @@
+<!-- Custom Wazuh Detection Rules for Home SOC Lab -->
+<!-- Copy into /var/ossec/etc/rules/local_rules.xml on your Wazuh Server VM and restart wazuh-manager -->
+<group name="soc_lab,attack,">
+  <rule id="100101" level="10" frequency="5" timeframe="60">
+    <if_matched_sid>5716</if_matched_sid>
+    <same_source_ip />
+    <description>SOC Lab: SSH Brute Force Burst (5+ failed logins within 60s) [MITRE T1110]</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+  <rule id="100102" level="12">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">(?i)(union\s+select|or\s+1\s*=\s*1|sleep\(|information_schema)</regex>
+    <description>SOC Lab: SQL Injection Attempt in Web Request [MITRE T1190]</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  <rule id="100103" level="10">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">(?i)(&lt;script|onerror=|javascript:)</regex>
+    <description>SOC Lab: Cross-Site Scripting (XSS) Payload Detected [MITRE T1059.007]</description>
+    <mitre>
+      <id>T1059.007</id>
+    </mitre>
+  </rule>
+
+  <rule id="100104" level="10">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">(?i)(\.\./|/etc/passwd|win\.ini)</regex>
+    <description>SOC Lab: Path Traversal / LFI Probe Detected [MITRE T1083]</description>
+    <mitre>
+      <id>T1083</id>
+    </mitre>
+  </rule>
+
+  <rule id="100105" level="12">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">(?i)(;\s*(id|whoami|cat)|\|\s*(id|whoami))</regex>
+    <description>SOC Lab: OS Command Injection Attempt [MITRE T1059]</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+  </rule>
+
+  <rule id="100106" level="7">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">(?i)(sqlmap|nikto|gobuster|ffuf|hydra|nmap)</regex>
+    <description>SOC Lab: Automated Security Scanner User-Agent [MITRE T1595]</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+  </rule>
+</group>
